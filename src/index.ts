@@ -2,6 +2,7 @@ import process from 'node:process';
 import { URL } from 'node:url';
 import { Client, GatewayIntentBits } from 'discord.js';
 import { loadEvents } from './util/loaders.ts';
+import { logger } from './util/logger.ts';
 
 // Initialize the client
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -15,7 +16,7 @@ for (const event of events) {
 		try {
 			await event.execute(...args);
 		} catch (error) {
-			console.error(`Error executing event ${String(event.name)}:`, error);
+			logger.error({ err: error, event: String(event.name) }, 'Error executing event');
 		}
 	});
 }

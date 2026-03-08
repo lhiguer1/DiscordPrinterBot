@@ -3,6 +3,7 @@ import { URL } from 'node:url';
 import { API } from '@discordjs/core/http-only';
 import { REST } from 'discord.js';
 import { loadCommands } from './loaders.ts';
+import { logger } from './logger.ts';
 
 const commands = await loadCommands(new URL('../commands/', import.meta.url));
 const commandData = [...commands.values()].map((command) => command.data);
@@ -12,4 +13,4 @@ const api = new API(rest);
 
 const result = await api.applicationCommands.bulkOverwriteGlobalCommands(process.env.APPLICATION_ID!, commandData);
 
-console.log(`Successfully registered ${result.length} commands.`);
+logger.info({ commandCount: result.length }, 'Successfully registered commands');
