@@ -1,0 +1,25 @@
+FROM olbat/cupsd
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install tools expected by the legacy Epson installer scripts.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends kmod udev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Parallel-port modules are not available in many modern container hosts (e.g. WSL2).
+# Epson USB printing works without these entries.
+# RUN sed -i '/^ppdev$/d;/^parport_pc$/d' /etc/modules-load.d/cups-filters.conf || true
+
+# Copy Epson driver bundle from this repository.
+COPY epson-tm-driver /opt/epson-tm-driver
+
+# Install Epson packages in dependency order for amd64.
+RUN dpkg -i \
+      /opt/epson-tm-driver/backend/ep-client-2.0.10.1-1.amd64.deb \
+      /opt/epson-tm-driver/backend/ep-core-2.0.10.1-1.amd64.deb \
+      /opt/epson-tm-driver/backend/ep-escpos-2.0.10.2-1.amd64.deb \
+      /opt/epson-tm-driver/backend/epson-cups-escpos-1.0.10.0-1.amd64.deb \
+      /opt/epson-tm-driver/tmt-cups/tmt-cups_1.0.1-1_amd64.deb \
+    && dpkg --configure -a \
+    && dpkg -l | grep -E '^ii\s+(ep-client|ep-core|ep-escpos|epson-cups-escpos|tmt-cups)\s'
