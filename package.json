@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json.schemastore.org/package.json",
-	"name": "DiscordPrinterBotV2",
+	"name": "DiscordPrinterBot",
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
