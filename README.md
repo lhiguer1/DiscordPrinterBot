@@ -19,10 +19,8 @@ docker build -f Dockerfile.cups-epson -t cupsd-epson:local .
 ```bash
 docker rm -f cupsd 2>/dev/null || true
 docker run -d --name cupsd \
-  --privileged \
   -p 631:631 \
-  -v /dev/bus/usb:/dev/bus/usb \
-  -v /var/run/dbus:/var/run/dbus \
+  --device=/dev/bus/usb/001/002 \ # lsusb to find device
   cupsd-epson:local
 ```
 
