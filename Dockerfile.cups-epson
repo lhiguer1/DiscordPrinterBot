@@ -1,11 +1,16 @@
 FROM olbat/cupsd
 
 ARG DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
 
-# Install tools expected by the legacy Epson installer scripts.
+# Install tools expected by the legacy Epson installer scripts and Bun installer.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends kmod udev \
+    && apt-get install -y --no-install-recommends kmod udev ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Bun runtime for the Discord bot.
+RUN curl -fsSL https://bun.sh/install | bash \
+    && ln -s /root/.bun/bin/bun /usr/local/bin/bun
 
 # Parallel-port modules are not available in many modern container hosts (e.g. WSL2).
 # Epson USB printing works without these entries.
@@ -23,3 +28,15 @@ RUN dpkg -i \
       /opt/epson-tm-driver/tmt-cups/tmt-cups_1.0.1-1_amd64.deb \
     && dpkg --configure -a \
     && dpkg -l | grep -E '^ii\s+(ep-client|ep-core|ep-escpos|epson-cups-escpos|tmt-cups)\s'
+
+# Install bot dependencies before copying source for better Docker cache reuse.
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
+
+# Copy bot source and startup script.
+COPY src ./src
+COPY start-cups-and-bot.sh /usr/local/bin/start-cups-and-bot.sh
+RUN chmod +x /usr/local/bin/start-cups-and-bot.sh
+
+EXPOSE 631
+CMD ["/usr/local/bin/start-cups-and-bot.sh"]
